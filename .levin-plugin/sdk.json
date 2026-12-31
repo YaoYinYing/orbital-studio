@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "contractVersion": 3,
+  "plugin": {
+    "id": "orbital-studio",
+    "version": "0.1.0",
+    "server": "runner"
+  },
+  "sdk": {
+    "name": "levin_plugin_sdk",
+    "language": "python",
+    "abiVersion": 3,
+    "vendoredRoot": "./.levin-plugin/vendor/python",
+    "files": {
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/__init__.py": "541c0b435b46c6519dbad6c527264560292499744c32f538c855a71e3b6208a4",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/_windows.py": "85f9421da0a3b99429c36e4c7322e7c6f03dfa32624e41b1aa1e9fa7d1c51000",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/artifacts.py": "7ac7cd53595f944489bfafb7f58a2c7a128039fbece8219c381267f6425938b9",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/compiler.py": "eeb73c1413966b730eed6f9fa4711a9b685c86930f996a03fa89c3caf50a155e",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/context.py": "d10dc941dbd266e0b23c673c93c789a3974e808c6c9900578c61335a33bd5782",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/download_progress.py": "2bf3763fc28b1e1294e63fbcbbbdea36afc428906eca88303be4f9d47dff1999",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/errors.py": "b2b48408c697316bc12712c2af1f6ad352f33c0f93827ea70caa4178bd76e0a7",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/job_runner.py": "d19b9011c2a0898bfae59254a0438b8abc0017a74694e96f7a6fc728ed52cb90",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/jobs.py": "d7bd259959c0902cfdf573f847c1af52fdea166fc015259a0224c48479c6d9a7",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/runtime.py": "c27777331e811d9ddbe8679e989ab889c3437169dbbd44fde6b94864cdb495ce",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/server.py": "fd239a2e210e7c73f51e9a454ff09ac8d2e43b0038451851f7cb6c0989b23969",
+      "./.levin-plugin/vendor/python/levin_plugin_sdk/spec.py": "915c2c754e7bc186a42ca303b25785d7b454e74ca1982656726501a86027b149"
+    }
+  },
+  "descriptorSha256": "1c4e5bd1b87f991717a07362936e47ff26f52a5bd30c75253f520647f2e6dce7",
+  "tools": [
+    {
+      "server": "runner",
+      "name": "build_display_frames",
+      "role": "background_job_launch"
+    },
+    {
+      "server": "runner",
+      "name": "build_display_frames_status",
+      "role": "background_job_status"
+    },
+    {
+      "server": "runner",
+      "name": "cancel_build_display_frames",
+      "role": "background_job_cancel"
+    },
+    {
+      "server": "runner",
+      "name": "cancel_prepare_orbital_cubes",
+      "role": "background_job_cancel"
+    },
+    {
+      "server": "runner",
+      "name": "cancel_render_orbitals",
+      "role": "background_job_cancel"
+    },
+    {
+      "server": "runner",
+      "name": "health",
+      "role": "health_probe"
+    },
+    {
+      "server": "runner",
+      "name": "inspect_diagnostics",
+      "role": "metadata_probe"
+    },
+    {
+      "server": "runner",
+      "name": "preflight",
+      "role": "metadata_probe"
+    },
+    {
+      "server": "runner",
+      "name": "prepare_orbital_cubes",
+      "role": "background_job_launch"
+    },
+    {
+      "server": "runner",
+      "name": "prepare_orbital_cubes_status",
+      "role": "background_job_status"
+    },
+    {
+      "server": "runner",
+      "name": "render_orbitals",
+      "role": "background_job_launch"
+    },
+    {
+      "server": "runner",
+      "name": "render_orbitals_status",
+      "role": "background_job_status"
+    }
+  ]
+}

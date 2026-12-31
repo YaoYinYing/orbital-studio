@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "contractVersion": 3,
+  "pluginId": "orbital-studio",
+  "sdk": {
+    "name": "levin_plugin_sdk",
+    "abiVersion": 3,
+    "specPath": "mcp/runner/plugin_spec.py"
+  },
+  "managedFiles": [
+    "mcp/runner/plugin_spec.py",
+    "mcp/runner/adapter.py",
+    "mcp/runner/setup_runtime.py",
+    "skills/orbital-studio-runtime/SKILL.md",
+    "skills/orbital-studio-runtime/examples/calls.json",
+    "mcp/runner/server.py",
+    ".levin-plugin/plugin.json",
+    ".levin-plugin/sdk.json",
+    ".mcp.json",
+    "README.md"
+  ],
+  "createdAt": "2026-12-31T10:51:56.192Z"
+}

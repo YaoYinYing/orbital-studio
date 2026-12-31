@@ -1,0 +1,4 @@
+key,xyz,molden
+G00,G00.xyz,G00.molden.input
+G01,G01.xyz,G01.molden.input
+G02,G02.xyz,G02.molden.input
