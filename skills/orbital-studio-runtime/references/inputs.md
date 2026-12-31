@@ -22,6 +22,11 @@ G01,frames/G01_t125.xyz,wf/G01.molden.input
 
 - `orbitals` 是 1-based 轨道号列表，构成**子空间**，例：`[213,214,215,216,217]`。
   近简并时把混合伙伴一起放进来；只给 SOMO 三条往往正是想跳过的那个陷阱。
+- 编号必须落在**该波函数自己的 MO 范围**内：插件从 `.molden.input` 的 `[MO]` 段数轨道数，
+  越界即 `orbital_index_out_of_range`（并给出 `1..N`）。原因是 Multiwfn 对越界号会静默回退到 MO 1：
+  把大体系的 `orbitals=[215]` 往 2 条 MO 的波函数上一贴，会得到貌似正常的 cube、重叠 1.0、身份门通过。
+  ORCA 的 molden 把 α/β 块**连续编号**，所以 `N` 包含两种自旋；只要 α 就把范围算准。
+  `.gbw` 是二进制容器，插件数不出轨道数，`result.json` 的 `orbital_ranges.<key>` 会写 `checked:false`。
 - `tracked_last` 取子空间**尾部**几条写成被跟踪的 `SOM*.cub`（默认 3，即例中的 213→215/216/217 不对——
   尾部 3 条是 215/216/217）；要跟踪别的组合就把它们排在列表尾部。
 - α / β 分开跑：不同自旋的轨道号在同一套编号里相邻，混在一个序列里没有意义。
@@ -50,4 +55,6 @@ Multiwfn 菜单 8 复用，于是所有帧落在**同一个体素网格**上。�
 
 `build_display_frames` 写出的中间契约（参考 OrbitalStudio 格式）：
 `unit`（bohr/angstrom）、`iso`、`frames`（每帧 cube 路径列表）、`bonds`（`[i, j, [w…]]`）、
-`brown_fragment`。要手工改显示顺序或换键表，改这份再重跑该阶段即可。
+`brown_fragment`。`frames` 里的 cube 路径是**相对 `path.json` 自身所在目录**的相对路径（例：
+`../inputs/example/aligned/G00_SOM1.cub`），所以整个 run 目录可以压缩、搬走、归档后再跑不下去；
+想重跑就保持目录相对位置。要手工改显示顺序或换键表，改这份再重跑该阶段即可。

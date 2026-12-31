@@ -30,11 +30,13 @@ from domain import (  # noqa: E402
     assert_same_grid,
     bond_pairs,
     brown_fragment,
+    check_orbital_range,
     cube_menu_script,
     diagnostics_csv,
     read_cube_field,
     read_cube_header,
     read_xyz,
+    relative_paths,
     union_bonds,
     write_cube,
 )
@@ -96,9 +98,13 @@ def stage_prepare(request: dict, output: Path) -> dict:
     work_dir = output / ".multiwfn-work"
 
     keys, frame_fields, exported, reused = [], {}, 0, 0
+    orbital_ranges = {}
     for row in request["rows"]:
         key = row["key"]
         keys.append(key)
+        # Re-checked here as well: the adapter validates before submitting, but a hand-written
+        # request must not reach Multiwfn with an index the wavefunction does not have.
+        orbital_ranges[key] = check_orbital_range(row["molden"], orbitals)
         fields = []
         for orbital in orbitals:
             cube = cubes_dir / f"{key}_mo{orbital}.cub"
@@ -126,6 +132,7 @@ def stage_prepare(request: dict, output: Path) -> dict:
         "stage": "prepare",
         "frames": len(keys),
         "orbitals": orbitals,
+        "orbital_ranges": orbital_ranges,
         "tracked_last": tracked_last,
         "cubes_exported": exported,
         "cubes_reused": reused,
@@ -174,10 +181,12 @@ def stage_frames(request: dict, output: Path) -> dict:
     union, weights = union_bonds(frame_pairs)
     explicit = request.get("brown_fragment")
     brown = [int(i) for i in explicit] if explicit else brown_fragment(elements0, request.get("substrate_indices"))
+    # Relative to path.json, so a saved run folder can be moved or archived and still resolve.
+    relative_cubes = [relative_paths(geometry["cubes"], output) for geometry in geometries]
     spec = {
         "unit": request["unit"],
         "iso": iso,
-        "frames": [g["cubes"] for g in geometries],
+        "frames": relative_cubes,
         "bonds": [[int(i), int(j), weights[k]] for k, (i, j) in enumerate(union)],
         "brown_fragment": brown,
     }
@@ -191,6 +200,8 @@ def stage_frames(request: dict, output: Path) -> dict:
     return {
         "stage": "frames",
         "path_spec": "path.json",
+        "cube_paths": "relative to path.json",
+        "first_frame_cubes": relative_cubes[0] if relative_cubes else [],
         "meshes_dir": "meshes",
         "bonds": len(union),
         "scaffold_carbons": len(brown),
@@ -208,6 +219,7 @@ def stage_render(request: dict, output: Path) -> dict:
     argv = [
         blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python", studio, "--",
         request["meshes_dir"], blend,
+        "--mode", request["mode"],
         "--camera", request["camera"],
         "--width", str(request["width"]),
         "--samples", str(request["samples"]),
@@ -239,6 +251,10 @@ def stage_render(request: dict, output: Path) -> dict:
         "fps": request["fps"],
         "duration": request["duration"],
         "frame_count": request["frame_count"],
+        "ortho_scale": (
+            request["scale"] if request["scale"] else
+            ("auto: 4.1 x molecule radius (stills)" if request["mode"] == "stills"
+             else "auto: 15.4 A (animation)")),
     }
     if display_samples and request["frame_count"] < display_samples:
         payload.setdefault("warnings", []).append(
@@ -308,6 +324,7 @@ def dry_run(request: dict, output: Path) -> dict:
             "keys": [row["key"] for row in request["rows"]],
             "orbitals": request["orbitals"],
             "tracked_last": request["tracked_last"],
+            "orbital_ranges": request.get("orbital_ranges"),
             "cubes_to_export": len(request["rows"]) * len(request["orbitals"]),
             "reference_cube": request["reference_cube"],
             "multiwfn": request["multiwfn"],
@@ -343,6 +360,8 @@ def dry_run(request: dict, output: Path) -> dict:
     plan["note"] = (
         "Dry run: the arguments passed validation and nothing was executed. Drop preview=true to run the stage."
     )
+    if request.get("fixture"):
+        plan["fixture"] = request["fixture"]
     (output / "plan.json").write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return plan
 
@@ -367,7 +386,8 @@ def main() -> int:
         payload = STAGES[stage](request, output)
     except Exception as error:  # a stage failure is a job failure, with the reason recorded
         failure = {"ok": False, "stage": stage,
-                   "error": {"code": type(error).__name__, "message": str(error), "stage": stage}}
+                   "error": {"code": getattr(error, "code", type(error).__name__), "message": str(error),
+                             "stage": getattr(error, "stage", stage)}}
         (output / "result.json").write_text(json.dumps(failure, indent=2, ensure_ascii=False) + "\n",
                                             encoding="utf-8")
         print(f"[orbital-studio] FAILED {stage}: {error}", flush=True)

@@ -2,7 +2,7 @@ from levin_plugin_sdk import Plugin, PythonRuntime, RuntimeCommand
 
 plugin = Plugin(
     id="orbital-studio",
-    version="0.1.0",
+    version="0.2.0",
     display_name="Orbital Studio",
     description=(
         "Turn a sequence of ORCA wavefunctions on one common grid into a tracked, phase-aligned "
@@ -101,8 +101,9 @@ plugin.background_tool(
     description=(
         "Export a signed orbital subspace for every sampled geometry onto ONE common voxel grid with "
         "Multiwfn (menu 5>4>orbital>8>reference cube>2), align it across geometries by Procrustes subspace "
-        "rotation with phase fixing, and return per-frame tracking diagnostics. Fails the identity gate "
-        "instead of returning a path that mixes orbitals."
+        "rotation with phase fixing, and return per-frame tracking diagnostics. Rejects orbital indices "
+        "outside the wavefunction's MO range and fails the identity gate instead of returning a path that "
+        "mixes orbitals."
     ),
     handler="adapter:prepare_orbital_cubes",
     input_schema=schema(
@@ -115,7 +116,9 @@ plugin.background_tool(
                 "items": {"type": "integer", "minimum": 1},
                 "description": (
                     "1-based orbital indices forming the tracked subspace, ascending. Include the mixing "
-                    "partner of a near-degenerate pair, e.g. [213,214,215,216,217] for three alpha SOMO(S)."
+                    "partner of a near-degenerate pair, e.g. [213,214,215,216,217] for three alpha SOMO(S). "
+                    "Indices outside the wavefunction's own MO range fail with orbital_index_out_of_range "
+                    "and name the available range: Multiwfn would otherwise fall back to MO 1 silently."
                 ),
             },
             "reference_cube": {
@@ -139,7 +142,9 @@ plugin.background_tool(
                 "enum": ["fixture"],
                 "description": (
                     "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and "
-                    "use them. Schema/contract fixture (8^3 grid, synthetic Molden), not production data."
+                    "use them. Repeatable: the copy is made writable, so a second call overwrites it instead "
+                    "of failing. Materializing is a workspace side effect that also happens with "
+                    "preview=true. Schema/contract fixture (16^3 grid, synthetic Molden), not production data."
                 ),
             },
             "preview": {
@@ -203,7 +208,9 @@ plugin.background_tool(
                 "enum": ["fixture"],
                 "description": (
                     "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and "
-                    "use them. Schema/contract fixture (8^3 grid, synthetic Molden), not production data."
+                    "use them. Repeatable: the copy is made writable, so a second call overwrites it instead "
+                    "of failing. Materializing is a workspace side effect that also happens with "
+                    "preview=true. Schema/contract fixture (16^3 grid, synthetic Molden), not production data."
                 ),
             },
             "preview": {
@@ -227,7 +234,8 @@ plugin.background_tool(
     description=(
         "Build the Blender/Cycles scene from the display meshes and render stills, a short preview or the "
         "full animation: orthographic studio camera, translucent Fresnel lobes, sphere-and-rod atoms, "
-        "#EEEEEE camera-ray background, fixed/turntable/PyMOL-style rock camera, optional H.264 encode."
+        "#EEEEEE camera-ray background, fixed/turntable/PyMOL-style rock camera, optional H.264 encode. "
+        "scale=0 frames automatically by mode: 4.1x the molecule radius for stills, 15.4 A for animations."
     ),
     handler="adapter:render_orbitals",
     input_schema=schema(
@@ -271,7 +279,9 @@ plugin.background_tool(
                 "enum": ["fixture"],
                 "description": (
                     "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and "
-                    "use them. Schema/contract fixture (8^3 grid, synthetic Molden), not production data."
+                    "use them. Repeatable: the copy is made writable, so a second call overwrites it instead "
+                    "of failing. Materializing is a workspace side effect that also happens with "
+                    "preview=true. Schema/contract fixture (16^3 grid, synthetic Molden), not production data."
                 ),
             },
             "preview": {

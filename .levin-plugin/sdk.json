@@ -3,7 +3,7 @@
   "contractVersion": 3,
   "plugin": {
     "id": "orbital-studio",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "server": "runner"
   },
   "sdk": {
@@ -26,7 +26,7 @@
       "./.levin-plugin/vendor/python/levin_plugin_sdk/spec.py": "915c2c754e7bc186a42ca303b25785d7b454e74ca1982656726501a86027b149"
     }
   },
-  "descriptorSha256": "1c4e5bd1b87f991717a07362936e47ff26f52a5bd30c75253f520647f2e6dce7",
+  "descriptorSha256": "1456f79f0fc7a0979e5c62ac85e65af9714f966e29b8f27f228ce92be0104431",
   "tools": [
     {
       "server": "runner",

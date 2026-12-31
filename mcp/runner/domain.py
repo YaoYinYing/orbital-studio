@@ -37,6 +37,8 @@ DEFAULT_MIN_OVERLAP = 0.8
 DEFAULT_ISO = 0.045
 DEFAULT_DISPLAY_FRAMES = 76
 DEFAULT_BOND_FACTOR = 1.30
+ANIMATION_ORTHO_SCALE = 15.4   # angstrom: the fixed animation frame
+STILL_ORTHO_FACTOR = 4.1       # still frame: 4.1 x the molecule radius
 
 
 def fail(code: str, message: str, stage: str = "domain") -> None:
@@ -301,6 +303,92 @@ def diagnostics_summary_from_csv(text: str, min_overlap: float = DEFAULT_MIN_OVE
         "flagged_frames": flagged,
         "identity_gate_passed": not flagged and bool(aligned),
     }
+
+
+# ---------------------------------------------------------------- wavefunction orbital range
+
+def molden_orbital_count(text: str) -> int:
+    """Number of MO blocks inside a Molden ``[MO]`` section (0 when there is none)."""
+    in_mo, syms, occupancies = False, 0, 0
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            in_mo = stripped.lower().startswith("[mo]")
+            continue
+        if not in_mo:
+            continue
+        lowered = stripped.lower()
+        if lowered.startswith("sym="):
+            syms += 1
+        elif lowered.startswith("occup="):
+            occupancies += 1
+    return occupancies or syms
+
+
+def wavefunction_orbital_count(path: str | Path) -> tuple[int | None, str]:
+    """(count, note) for a text Molden wavefunction; (None, note) when it cannot be counted."""
+    path = Path(path)
+    if path.name.lower().endswith((".gbw", ".gbw.gz")):
+        return None, (
+            f"{path.name} is an ORCA binary container: its orbital count is not readable here, so the "
+            f"requested indices reach Multiwfn unchecked. Prefer the .molden.input of the same run, or "
+            f"confirm the numbering yourself.")
+    try:
+        text = path.read_text(errors="replace")
+    except OSError as error:
+        return None, f"{path.name} could not be read as text ({error}); orbital indices reach Multiwfn unchecked."
+    count = molden_orbital_count(text)
+    if count < 1:
+        return None, (
+            f"{path.name} has no readable [MO] section, so its orbital count and index range are unknown "
+            f"here; the requested indices reach Multiwfn unchecked.")
+    return count, ""
+
+
+def check_orbital_range(path: str | Path, orbitals) -> dict:
+    """Fail when a requested orbital index lies outside the wavefunction's MO range.
+
+    Multiwfn silently falls back to MO 1 for an out-of-range index, so a stale
+    index (the classic ``orbitals=[215]`` copied from a larger wavefunction)
+    would return a plausible-looking cube of the wrong orbital and pass the
+    identity gate at overlap 1.0. Validate before any export.
+    """
+    count, note = wavefunction_orbital_count(path)
+    wanted = sorted({int(o) for o in orbitals})
+    if count is not None:
+        outside = [o for o in wanted if o < 1 or o > count]
+        if outside:
+            fail("orbital_index_out_of_range",
+                 f"{Path(path).name} contains {count} molecular orbital(s), so the only valid 1-based range is "
+                 f"1..{count}; orbital(s) {outside} do not exist, and Multiwfn would silently export MO 1 "
+                 f"instead of failing. Check the orbital numbering of this wavefunction (ORCA's molden export "
+                 f"numbers alpha and beta blocks consecutively) or request a subspace inside 1..{count}.",
+                 "orbital_range")
+    return {"checked": count is not None, "orbital_count": count, "orbitals": wanted, "note": note}
+
+
+# ---------------------------------------------------------------- render framing
+
+def resolve_ortho_scale(scale: float, radius: float, mode: str) -> float:
+    """Orthographic width in angstroms; an explicit value wins, 0 asks for automatic framing.
+
+    The automatic frame depends on the render MODE, not on how many display meshes
+    the folder happens to hold: a still is framed around the molecule radius even
+    when it renders the first frame of a long display sequence, while an animation
+    keeps the fixed 15.4 A frame. ``pipeline/studio.py`` applies the same rule with
+    the same constants.
+    """
+    if scale:
+        return float(scale)
+    if mode == "stills":
+        return float(radius) * STILL_ORTHO_FACTOR
+    return ANIMATION_ORTHO_SCALE
+
+
+def relative_paths(paths, base: str | Path) -> list[str]:
+    """Paths relative to ``base`` so a saved spec survives moving the run folder."""
+    base = Path(base).resolve()
+    return [os.path.relpath(Path(path).resolve(), base) for path in paths]
 
 
 # ---------------------------------------------------------------- geometry

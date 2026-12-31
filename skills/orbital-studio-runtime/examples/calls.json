@@ -24,7 +24,13 @@
       "arguments": {
         "workspace_dir": "/project/orbit-path",
         "manifest": "inputs/manifest.csv",
-        "orbitals": [213, 214, 215, 216, 217],
+        "orbitals": [
+          213,
+          214,
+          215,
+          216,
+          217
+        ],
         "tracked_last": 3,
         "reference_cube": "inputs/ref_grid.cub",
         "min_overlap": 0.8,
@@ -34,11 +40,14 @@
     {
       "id": "prepare-cubes-fixture",
       "tool": "prepare_orbital_cubes",
-      "purpose": "Contract fixture: the shipped 8^3 example grid and synthetic Molden; schema-valid, not production chemistry",
+      "purpose": "Contract fixture: the shipped 16^3 example grid and synthetic Molden; schema-valid, not production chemistry",
       "arguments": {
         "workspace_dir": "/project/orbit-studio-fixture",
         "manifest": "inputs/example/manifest.csv",
-        "orbitals": [1, 2],
+        "orbitals": [
+          1,
+          2
+        ],
         "tracked_last": 1,
         "reference_cube": "inputs/example/ref.cub"
       }
@@ -55,7 +64,16 @@
         "iso": 0.045,
         "frames": 76,
         "upsample": 2,
-        "substrate_indices": [1, 2, 3, 4, 5, 6, 7, 8],
+        "substrate_indices": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
         "output_dir": "orbital-frames-20261231-181200"
       }
     },
@@ -72,9 +90,29 @@
         "samples": 64,
         "duration": 20,
         "fps": 30,
-        "still_frames": [1, 300, 600],
+        "still_frames": [
+          1,
+          300,
+          600
+        ],
         "scale": 24,
         "output_dir": "orbital-render-stills-20261231-181500"
+      }
+    },
+    {
+      "id": "render-stills-auto",
+      "tool": "render_orbitals",
+      "purpose": "One hero still with scale omitted: mode=stills frames automatically at 4.1x the molecule radius",
+      "arguments": {
+        "workspace_dir": "/project/orbit-path",
+        "meshes_dir": "outputs/orbital-frames-20261231-181200/meshes",
+        "mode": "stills",
+        "width": 1920,
+        "samples": 64,
+        "still_frames": [
+          1
+        ],
+        "output_dir": "orbital-render-stills-auto-20261231-181500"
       }
     },
     {
@@ -125,7 +163,9 @@
         "width": 640,
         "samples": 4,
         "scale": 8,
-        "still_frames": [1]
+        "still_frames": [
+          1
+        ]
       }
     }
   ]

@@ -1,6 +1,6 @@
 {
   "name": "orbital-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn a sequence of ORCA wavefunctions on one common grid into a tracked, phase-aligned molecular-orbital animation: common-grid signed cubes, Procrustes subspace alignment with an identity gate, display-frame isosurfaces, and Blender/Cycles stills, previews and H.264 renders.",
   "author": {
     "name": "Levin Project"
@@ -30,7 +30,7 @@
         "language": "python",
         "abiVersion": 3,
         "metadata": "./.levin-plugin/sdk.json",
-        "metadataSha256": "9964b93cab2187f08595e4013b82217e503f46e78b63126c5054c3847594d735"
+        "metadataSha256": "1834ab57c49bd37b6a4019eedb910b1c7d989635520305ac69e97d679d424fe2"
       }
     },
     "deployment": {
@@ -268,7 +268,7 @@
                 "type": "integer",
                 "minimum": 1
               },
-              "description": "1-based orbital indices forming the tracked subspace, ascending. Include the mixing partner of a near-degenerate pair, e.g. [213,214,215,216,217] for three alpha SOMO(S)."
+              "description": "1-based orbital indices forming the tracked subspace, ascending. Include the mixing partner of a near-degenerate pair, e.g. [213,214,215,216,217] for three alpha SOMO(S). Indices outside the wavefunction's own MO range fail with orbital_index_out_of_range and name the available range: Multiwfn would otherwise fall back to MO 1 silently."
             },
             "reference_cube": {
               "type": "string",
@@ -292,7 +292,7 @@
               "enum": [
                 "fixture"
               ],
-              "description": "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and use them. Schema/contract fixture (8^3 grid, synthetic Molden), not production data."
+              "description": "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and use them. Repeatable: the copy is made writable, so a second call overwrites it instead of failing. Materializing is a workspace side effect that also happens with preview=true. Schema/contract fixture (16^3 grid, synthetic Molden), not production data."
             },
             "preview": {
               "type": "boolean",
@@ -564,7 +564,7 @@
               "enum": [
                 "fixture"
               ],
-              "description": "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and use them. Schema/contract fixture (8^3 grid, synthetic Molden), not production data."
+              "description": "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and use them. Repeatable: the copy is made writable, so a second call overwrites it instead of failing. Materializing is a workspace side effect that also happens with preview=true. Schema/contract fixture (16^3 grid, synthetic Molden), not production data."
             },
             "preview": {
               "type": "boolean",
@@ -878,7 +878,7 @@
               "enum": [
                 "fixture"
               ],
-              "description": "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and use them. Schema/contract fixture (8^3 grid, synthetic Molden), not production data."
+              "description": "Materialize the bundled inputs/example fixtures into the workspace inputs/example/ and use them. Repeatable: the copy is made writable, so a second call overwrites it instead of failing. Materializing is a workspace side effect that also happens with preview=true. Schema/contract fixture (16^3 grid, synthetic Molden), not production data."
             },
             "preview": {
               "type": "boolean",

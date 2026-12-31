@@ -11,6 +11,9 @@ changes, all parameter-driven:
   path in its first 2.5 s and mirrored afterwards.
 * lobe visibility windows partition the timeline instead of switching on single
   frames, so stretched timing cannot show two lobe sets at once or none at all.
+* ``--mode stills|preview|production`` selects the automatic orthographic frame:
+  a still is framed around the molecule radius (4.1 r) even when it renders the
+  first frame of a long display sequence, an animation keeps the 15.4 A frame.
 
 Run in background mode through Blender:
     blender -b --factory-startup --python studio.py -- MESHES OUTPUT [options]
@@ -38,6 +41,8 @@ def parse_args():
     p.add_argument('--opacity', type=float, default=.32)
     p.add_argument('--scale', type=float, default=0, help='Override the orthographic width in angstroms')
     p.add_argument('--style', choices=['studio', 'glass', 'opaque'], default='studio')
+    p.add_argument('--mode', choices=['stills', 'preview', 'production'], default='preview',
+                   help='Render mode; decides the automatic orthographic frame when --scale is 0')
     p.add_argument('--camera', choices=['fixed', 'turntable', 'rock'], default='fixed')
     p.add_argument('--rock-angle', type=float, default=12.0, help='Rock amplitude in degrees')
     p.add_argument('--duration', type=float, default=10.0)
@@ -85,6 +90,7 @@ S['Data note'] = (
     if MOVING else 'One signed-field snapshot'
 )
 S['Color code'] = 'One colour family per orbital. Tones mark signs after phase matching.'
+S['Render mode'] = args.mode
 
 FRAME_END = S.frame_end
 
@@ -366,7 +372,12 @@ if MOVING:
         linear(o)
 cam = S.camera = add('Orthographic | studio', bpy.data.cameras.new('Orthographic'), rig)
 cam.data.type = 'ORTHO'
-cam.data.ortho_scale = args.scale or (15.4 if MOVING else radius * 4.1)
+# The automatic frame follows the render mode, not the mesh count: a still of a 76-sample
+# sequence must not inherit the 15.4 A animation frame (the molecule would fill 2% of the width).
+STILL_ORTHO_FACTOR = 4.1
+ANIMATION_ORTHO_SCALE = 15.4
+still_frame = args.mode == 'stills' or not MOVING
+cam.data.ortho_scale = args.scale or (radius * STILL_ORTHO_FACTOR if still_frame else ANIMATION_ORTHO_SCALE)
 cam.location = (0, -7 * radius, 1.6 * radius)
 cam.rotation_euler = (-cam.location).to_track_quat('-Z', 'Y').to_euler()
 cam.data.clip_end = 50 * radius

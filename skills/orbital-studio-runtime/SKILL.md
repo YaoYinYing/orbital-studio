@@ -31,12 +31,17 @@ description: 把一串已算好的 ORCA 波函数（.molden.input/.gbw + 几何�
 
 阶段之间只靠**上一阶段的输出目录**衔接，不要跨阶段复用旧目录（每次换新的 `output_dir`）。
 **先试跑**：任一后台工具加 `"preview": true` 只做校验并写 `plan.json`，不调用 Multiwfn/Blender；
-`"example": "fixture"` 会把插件自带的示例 fixture 复制进 `inputs/example/` 并走它（契约用，非化学数据）。
+`"example": "fixture"` 把自带 fixture 复制进 `inputs/example/` 并走它（契约用，非化学数据）——
+即使 `preview:true` 也会复制（校验前必须先落盘），但可重入（目标写成可写、覆盖），
+`plan.json`/`result.json` 的 `fixture` 字段报 `target` 与 `files_copied`。
 调用示例见 [`examples/calls.json`](examples/calls.json)；manifest、iso、片段着色的约定见
 [`references/inputs.md`](references/inputs.md)。
 
 ## 三、不能跳过的判据
 
+- **轨道号必须真存在**：`orbitals` 越出该波函数自己的 MO 范围即 `orbital_index_out_of_range`（给出 `1..N`）——
+  Multiwfn 对越界号静默回退到 MO 1，会给出 `ok:true`、重叠 1.0 的假结果；`.gbw` 数不出个数，
+  `result.json` 的 `orbital_ranges.<key>.checked=false` 就说未校验（细节见 [inputs](references/inputs.md)）。
 - **轨道身份门（硬门）**：对角重叠低于 `min_overlap`（默认 0.8）即 `identity_gate_passed=false`，
   作业以 `ok:false` 结束。**不要绕过它画下去**——近简并处 canonical 次序会换位，固定索引等于
   在画另一条轨道。处理：把混合伙伴并进 `orbitals` 扩大子空间、减小几何步长，或把路径截断在断点。
@@ -52,7 +57,9 @@ description: 把一串已算好的 ORCA 波函数（.molden.input/.gbw + 几何�
 - `orbitals` + `tracked_last`：`orbitals` 是子空间（含混合伙伴），`tracked_last` 取尾部几条作为被跟踪轨道。
   α/β 分开给，别把不同自旋的数混在同一个序列里。
 - `render_orbitals`：`camera` = `fixed`（固定视角）/`turntable`（整圈）/`rock`（PyMOL 式晃动）；
-  `width` 必须偶数；`samples` 16（序列）～64（定稿静帧）；`scale=0` 自动（动画 15.4 Å / 静帧按分子半径）。
+  `width` 必须偶数；`samples` 16（序列）～64（定稿静帧）；`scale=0` 按 **mode** 自动取景：
+  静帧 `4.1×分子半径`、动画/预览 `15.4 Å`（不看目录里有几个显示帧；静帧拿 15.4 Å 会把分子缩成 2% 宽）。
+  给 `scale` 就一概以你为准。
 - 正式动画常用：`width=1920, fps=30, duration=20, samples=16`；显示帧（默认 76）**均匀铺满整段时长**，
   每帧恰有一个显示样本的瓣集合可见；若 `duration*fps` 小于显示样本数，`result.json` 会给出 warning
   并跳过部分样本（不会出现空帧或重影）。
@@ -61,6 +68,9 @@ description: 把一串已算好的 ORCA 波函数（.molden.input/.gbw + 几何�
 
 - `result.json` 的 `ok:true` 只是**必要条件**。还要看：`tracking.identity_gate_passed`、
   `min_aligned_overlap`、`rendered_frames == frame_count`、`movie_bytes > 0`。
+- **产物去哪找**：主产物都声明进 `levin-artifacts.json`（`aligned/`、诊断 csv、`path.json`、`meshes/`、
+  `.blend`、`stills/still_####.png` 或 `renders/`+mp4、`result.json`）；`cubes/` 与 `.multiwfn-work/` 是中间
+  产物不登记，dry-run 只登 `plan.json`+`result.json`。`path.json` 里的 cube 路径相对它自己，目录搬走仍可用。
 - 画面本身要人看：瓣是否半透明、原子球与细键可见、是否被裁掉、背景是否为 #EEEEEE（相机光线）；
   数值自检不能代替目视。
 - 插值帧是**显示插值**，不是物理时间：不要把动画写成"轨道随反应演化"的动力学证据；
@@ -72,6 +82,7 @@ description: 把一串已算好的 ORCA 波函数（.molden.input/.gbw + 几何�
 - 只做**一条路径**的可视化；多体系/多轨道批量请在 `orbitals`/`tracked_last` 上一次选定，
   不要对每个帧或每条轨道重复提交作业。
 - 渲染耗时与 `frame_count × samples` 成正比；长时间请直接交给后台作业，不要在前台等待。
-- 示例 fixture（`inputs/example/`）是**契约用**的小网格（8³）与合成 Molden，网格太粗不能出真等值面。
+- 示例 fixture（`inputs/example/`）是**契约用**合成数据：16³ 网格（origin −3 bohr）、合成 Molden（2 条 MO）、
+  C/O/H/H 几何（3 键、1 个骨架碳）；能走完 stage 1→2，但网格粗、波函数手写，**不能当化学结论**；stage 3 靠本机 Blender。
 
 相关：[`references/inputs.md`](references/inputs.md)、[`examples/calls.json`](examples/calls.json)。
